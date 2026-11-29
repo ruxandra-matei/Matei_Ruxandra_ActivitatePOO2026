@@ -60,7 +60,7 @@ int main() {
 
 
 
-class Agentie {
+/*class Agentie {
 private:
     const int idAgentie;
     char* numeAgentie;
@@ -133,5 +133,95 @@ int main() {
     cout << "ID: " << a2.getIdAgentie() << endl;
 
     return 0;
-}
+}*/
 
+
+
+class Vapor {
+private:
+    const int idVapor;
+    char* numeVapor;
+    int nrPasageri;
+
+public:
+    // Constructor
+    Vapor(int id) : idVapor(id) {
+        numeVapor = nullptr;
+        nrPasageri = 0;
+    }
+
+    // Getter pentru ID
+    int getIdVapor() const {
+        return idVapor;
+    }
+
+    // Getter pentru nume
+    const char* getNumeVapor() const {
+        return numeVapor;
+    }
+
+    // Getter pentru pasageri
+    int getNrPasageri() const {
+        return nrPasageri;
+    }
+
+    // Setter pentru nume
+    void setNumeVapor(const char* nume) {
+        char* copie = nullptr;
+
+        if (nume != nullptr) {
+            int lungime = strlen(nume) + 1;
+            copie = new char[lungime];
+            memcpy(copie, nume, lungime);
+        }
+
+        delete[] numeVapor;
+        numeVapor = copie;
+    }
+
+    // Setter pentru pasageri
+    void setNrPasageri(int nr) {
+        if (nr >= 0) {
+            nrPasageri = nr;
+        }
+    }
+
+    // Operator ++
+    Vapor& operator++() {
+        nrPasageri++;
+        return *this;
+    }
+
+    // Constructor de copiere
+    Vapor(const Vapor& v) : idVapor(v.idVapor) {
+        numeVapor = nullptr;
+        nrPasageri = v.nrPasageri;
+        setNumeVapor(v.numeVapor);
+    }
+
+    // Destructor
+    ~Vapor() {
+        delete[] numeVapor;
+    }
+};
+
+int main() {
+    Vapor v1(101);
+
+    // Test setter
+    v1.setNumeVapor("Titanic");
+    v1.setNrPasageri(200);
+
+    // Test getter
+    cout << "ID: " << v1.getIdVapor() << endl;
+    cout << "Nume: " << v1.getNumeVapor() << endl;
+    cout << "Pasageri: " << v1.getNrPasageri() << endl;
+
+    // Test operator ++
+    ++v1;
+
+    cout << "\nDupa operator ++:" << endl;
+    cout << "Pasageri: " << v1.getNrPasageri() << endl;
+
+    return 0;
+}
