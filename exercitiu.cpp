@@ -137,7 +137,7 @@ int main() {
 
 
 
-class Vapor {
+/*class Vapor {
 private:
     const int idVapor;
     char* numeVapor;
@@ -222,6 +222,89 @@ int main() {
 
     cout << "\nDupa operator ++:" << endl;
     cout << "Pasageri: " << v1.getNrPasageri() << endl;
+
+    return 0;
+}
+*/
+
+
+
+class Actiune {
+private:
+    const int idActiune;
+    char* numeCompanie;
+    float pretActiune;
+
+public:
+    // Constructor
+    Actiune(int id) : idActiune(id) {
+        numeCompanie = nullptr;
+        pretActiune = 0;
+    }
+
+    // Getter
+    int getIdActiune() const {
+        return idActiune;
+    }
+
+    const char* getNumeCompanie() const {
+        return numeCompanie;
+    }
+
+    float getPretActiune() const {
+        return pretActiune;
+    }
+
+    // Setter
+    void setNumeCompanie(const char* nume) {
+        char* copie = nullptr;
+
+        if (nume != nullptr) {
+            copie = new char[strlen(nume) + 1];
+            strcpy(copie, nume);
+        }
+
+        delete[] numeCompanie;
+        numeCompanie = copie;
+    }
+
+    void setPretActiune(float pret) {
+        if (pret >= 0) {
+            pretActiune = pret;
+        }
+    }
+
+    // Constructor de copiere
+    Actiune(const Actiune& a) : idActiune(a.idActiune) {
+        numeCompanie = nullptr;
+        pretActiune = a.pretActiune;
+        setNumeCompanie(a.numeCompanie);
+    }
+
+    // Operator de inserare <<
+    friend ostream& operator<<(ostream& out, const Actiune& a) {
+        out << "ID: " << a.idActiune << endl;
+        out << "Companie: "
+            << (a.numeCompanie != nullptr
+                ? a.numeCompanie : "Nespecificata") << endl;
+        out << "Pret actiune: " << a.pretActiune << endl;
+        return out;
+    }
+
+    // Destructor
+    ~Actiune() {
+        delete[] numeCompanie;
+    }
+};
+
+int main() {
+    Actiune a1(101);
+
+    a1.setNumeCompanie("Apple");
+    a1.setPretActiune(250);
+
+    // Test operator <<
+    cout << a1;
 
     return 0;
 }
