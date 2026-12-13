@@ -1,6 +1,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <iostream>
 #include <cstring>
+#include <fstream>
 using namespace std;
 
 /*class Masina {
@@ -227,7 +228,7 @@ int main() {
 }
 */
 
-
+/*
 
 class Actiune {
 private:
@@ -307,4 +308,215 @@ int main() {
     cout << a1;
 
     return 0;
+}*/
+
+
+
+
+class Hotel {
+private:
+    string denumire;
+    int nrCamere;
+    float pretCamera;
+    int* zileOcupate;
+
+public:
+    Hotel() {
+        this->denumire = "";
+        this->nrCamere = 0;
+        this->pretCamera = 0;
+        this->zileOcupate = nullptr;
+    }
+
+    Hotel(string denumire, int nrCamere, float pretCamera) {
+        this->denumire = denumire;
+        this->nrCamere = nrCamere;
+        this->pretCamera = pretCamera;
+        this->zileOcupate = new int[nrCamere] {};
+    }
+
+    string getDenumire() const {
+        return this->denumire;
+    }
+
+    void setDenumire(string denumire) {
+        this->denumire = denumire;
+    }
+
+    void setZileOcupate(const int* zile) {
+        for (int i = 0; i < nrCamere; i++)
+            this->zileOcupate[i] = zile[i];
+    }
+
+    Hotel(const Hotel& h) {
+        this->denumire = h.denumire;
+        this->nrCamere = h.nrCamere;
+        this->pretCamera = h.pretCamera;
+        this->zileOcupate = new int[h.nrCamere];
+
+        for (int i = 0; i < h.nrCamere; i++)
+            this->zileOcupate[i] = h.zileOcupate[i];
+    }
+
+    Hotel& operator=(const Hotel& h) {
+        if (this != &h) {
+            delete[] this->zileOcupate;
+
+            this->denumire = h.denumire;
+            this->nrCamere = h.nrCamere;
+            this->pretCamera = h.pretCamera;
+            this->zileOcupate = new int[h.nrCamere];
+
+            for (int i = 0; i < h.nrCamere; i++)
+                this->zileOcupate[i] = h.zileOcupate[i];
+        }
+        return *this;
+    }
+
+    ~Hotel() {
+        delete[] this->zileOcupate;
+    }
+
+    friend ostream& operator<<(ostream& out, const Hotel& h) {
+        out << "Denumire: " << h.denumire << endl;
+        out << "Numar camere: " << h.nrCamere << endl;
+        out << "Pret camera: " << h.pretCamera << endl;
+        out << "Zile ocupate: ";
+
+        for (int i = 0; i < h.nrCamere; i++)
+            out << h.zileOcupate[i] << " ";
+
+        out << endl;
+        return out;
+    }
+
+    bool operator==(const Hotel& h) const {
+        return this->pretCamera == h.pretCamera;
+    }
+
+    float calculVenit() const {
+        float venit = 0;
+
+        for (int i = 0; i < nrCamere; i++)
+            venit += zileOcupate[i] * pretCamera;
+
+        return venit;
+    }
+
+    void salvareBinar(string numeFisier) const {
+        ofstream f(numeFisier, ios::binary);
+
+        if (!f.is_open())
+            return;
+
+        int lungime = denumire.length();
+
+        f.write((char*)&lungime, sizeof(int));
+        f.write(denumire.c_str(), lungime);
+
+        f.write((char*)&nrCamere, sizeof(int));
+        f.write((char*)&pretCamera, sizeof(float));
+
+        for (int i = 0; i < nrCamere; i++)
+            f.write((char*)&zileOcupate[i], sizeof(int));
+
+        f.close();
+    }
+
+    void restaurareBinar(string numeFisier) {
+        ifstream f(numeFisier, ios::binary);
+
+        if (!f.is_open())
+            return;
+
+        int lungime;
+
+        f.read((char*)&lungime, sizeof(int));
+
+        if (!f || lungime < 0)
+            return;
+
+        string nume(lungime, ' ');
+
+        if (lungime > 0)
+            f.read(&nume[0], lungime);
+
+        int nr;
+        float pret;
+
+        f.read((char*)&nr, sizeof(int));
+        f.read((char*)&pret, sizeof(float));
+
+        if (!f || nr < 0)
+            return;
+
+        Hotel h(nume, nr, pret);
+
+        for (int i = 0; i < nr; i++)
+            f.read((char*)&h.zileOcupate[i], sizeof(int));
+
+        if (f)
+            *this = h;
+
+        f.close();
+    }
+};
+
+class AgentieTurism {
+private:
+    string denumire;
+    Hotel hotel;
+
+public:
+    AgentieTurism(string denumire, const Hotel& hotel)
+        : hotel(hotel) {
+        this->denumire = denumire;
+    }
+
+    friend ostream& operator<<(ostream& out,
+        const AgentieTurism& a) {
+        out << "Agentie: " << a.denumire << endl;
+        out << a.hotel;
+        return out;
+    }
+};
+
+int main() {
+    Hotel h1;
+
+    Hotel h2("Continental", 3, 250);
+
+    int zile[] = { 20, 15, 25 };
+    h2.setZileOcupate(zile);
+
+    h2.setDenumire("Grand Hotel");
+    cout << h2.getDenumire() << endl;
+
+    Hotel h3(h2);
+
+    h1 = h2;
+
+    cout << h1 << endl;
+    cout << h2 << endl;
+    cout << h3 << endl;
+
+    if (h2 == h3)
+        cout << "Preturi egale" << endl;
+    else
+        cout << "Preturi diferite" << endl;
+
+    cout << "Venit total: " << h2.calculVenit() << endl;
+
+    h2.salvareBinar("hotel.bin");
+
+    Hotel h4;
+    h4.restaurareBinar("hotel.bin");
+
+    cout << h4 << endl;
+
+    AgentieTurism a("Travel Agency", h2);
+    cout << a << endl;
+
+    return 0;
 }
+
